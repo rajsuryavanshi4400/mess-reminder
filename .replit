@@ -1,0 +1,82 @@
+modules = ["nodejs-24"]
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "API Server"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "API Server"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "fuser -k 3001/tcp 2>/dev/null; PORT=3001 pnpm --filter @workspace/api-server run dev"
+waitForPort = 3001
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "PORT=5000 pnpm --filter @workspace/mess-tracker run dev"
+waitForPort = 5000
+
+[agent]
+stack = "BEST_EFFORT_FALLBACK"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[[ports]]
+localPort = 3001
+externalPort = 3001
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 8081
+externalPort = 80
+
+[[ports]]
+localPort = 18441
+externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+VITE_CLERK_PUBLISHABLE_KEY = "pk_test_YWxsb3dlZC1ibHVlYmlyZC0xMi5jbGVyay5hY2NvdW50cy5kZXYk"
+VITE_PINGRAM_CLIENT_ID = "tlkb7g52zqd2qu6nxxse7q1rma"
+CLERK_PUBLISHABLE_KEY = "pk_test_dW5jb21tb24tc2FpbGZpc2gtOTUuY2xlcmsuYWNjb3VudHMuZGV2JA"
+ADMIN_USER_IDS = "rajsuryavanshi4400@gmail.com"
+SUPABASE_URL = "https://wopoptpbfyyphzhmuotu.supabase.co"
