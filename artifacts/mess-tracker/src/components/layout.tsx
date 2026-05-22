@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { useClerk } from "@clerk/react";
+import { useAuth } from "@/contexts/auth-context";
 import { useTheme } from "@/components/theme-provider";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -44,7 +44,7 @@ function Avatar({ name }: { name: string }) {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const { signOut } = useClerk();
+  const { signOut } = useAuth();
   const { theme, setTheme } = useTheme();
   const [location] = useLocation();
   const { role, profile, isAdmin } = useUserRole();
@@ -119,7 +119,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56 rounded-2xl p-1.5">
-                  {/* User info header */}
                   <div className="px-2 py-2.5 mb-1 space-y-1">
                     <div className="flex items-center gap-2">
                       <Avatar name={displayName} />
@@ -130,7 +129,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         </p>
                       </div>
                     </div>
-                    {/* Role chip */}
                     <div className={cn(
                       "flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium",
                       isAdmin

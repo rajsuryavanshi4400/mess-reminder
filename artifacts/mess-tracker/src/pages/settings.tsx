@@ -5,7 +5,7 @@ import {
   getGetSettingsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useUser, useClerk } from "@clerk/react";
+import { useAuth } from "@/contexts/auth-context";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -34,7 +34,6 @@ function MealTimeCard() {
   const [lunchError, setLunchError] = useState(false);
   const [dinnerError, setDinnerError] = useState(false);
 
-  // Load saved times from localStorage on mount
   useEffect(() => {
     const saved = loadMealTimes();
     setLunchTime(saved.lunchTime);
@@ -78,7 +77,6 @@ function MealTimeCard() {
       <p className="text-xs text-muted-foreground">{mr.settings.mealTimesDesc}</p>
 
       <div className="space-y-4">
-        {/* दुपारच्या जेवणाची वेळ */}
         <div className="space-y-1.5">
           <Label htmlFor="lunch-time" className="text-sm font-medium text-foreground flex items-center gap-2">
             ☀️ {mr.settings.lunchTimeLabel}
@@ -105,7 +103,6 @@ function MealTimeCard() {
           )}
         </div>
 
-        {/* रात्रीच्या जेवणाची वेळ */}
         <div className="space-y-1.5">
           <Label htmlFor="dinner-time" className="text-sm font-medium text-foreground flex items-center gap-2">
             🌙 {mr.settings.dinnerTimeLabel}
@@ -132,7 +129,6 @@ function MealTimeCard() {
           )}
         </div>
 
-        {/* सध्याची सेव्ह वेळ दाखवा */}
         {(() => {
           const saved = loadMealTimes();
           return (
@@ -159,8 +155,7 @@ function MealTimeCard() {
 
 // ─── Main Settings Page ───────────────────────────────────────────────────────
 export default function SettingsPage() {
-  const { user } = useUser();
-  const { signOut } = useClerk();
+  const { user, signOut } = useAuth();
   const qc = useQueryClient();
   const updateSettings = useUpdateSettings();
 
@@ -217,6 +212,9 @@ export default function SettingsPage() {
       ? "unsupported"
       : Notification.permission;
 
+  const email = user?.email ?? "";
+  const displayName = email.split("@")[0] || mr.common.noData;
+
   return (
     <Layout>
       <div className="space-y-1 mb-6">
@@ -225,7 +223,6 @@ export default function SettingsPage() {
       </div>
 
       <div className="space-y-4 max-w-xl">
-        {/* प्रति जेवण खर्च */}
         <Card className="p-5 space-y-4">
           <div className="flex items-center gap-2">
             <IndianRupee className="h-4 w-4 text-muted-foreground" />
@@ -258,10 +255,8 @@ export default function SettingsPage() {
           )}
         </Card>
 
-        {/* जेवणाच्या वेळा */}
         <MealTimeCard />
 
-        {/* स्मरण सूचना */}
         <Card className="p-5 space-y-4">
           <div className="flex items-center gap-2">
             <Bell className="h-4 w-4 text-muted-foreground" />
@@ -323,7 +318,6 @@ export default function SettingsPage() {
           {saving ? mr.common.saving : mr.settings.saveSettings}
         </Button>
 
-        {/* खाते */}
         <Card className="p-5 space-y-4">
           <div className="flex items-center gap-2">
             <User className="h-4 w-4 text-muted-foreground" />
@@ -333,15 +327,11 @@ export default function SettingsPage() {
           <div className="space-y-3">
             <div>
               <p className="text-xs text-muted-foreground">{mr.common.name}</p>
-              <p className="text-sm font-medium text-foreground mt-0.5">
-                {user?.fullName || mr.common.noData}
-              </p>
+              <p className="text-sm font-medium text-foreground mt-0.5">{displayName}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">{mr.common.email}</p>
-              <p className="text-sm font-medium text-foreground mt-0.5">
-                {user?.emailAddresses[0]?.emailAddress || mr.common.noData}
-              </p>
+              <p className="text-sm font-medium text-foreground mt-0.5">{email || mr.common.noData}</p>
             </div>
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-green-600" />

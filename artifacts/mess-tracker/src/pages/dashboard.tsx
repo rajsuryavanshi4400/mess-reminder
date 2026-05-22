@@ -15,7 +15,7 @@ import {
   getListEntriesQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useUser } from "@clerk/react";
+import { useAuth } from "@/contexts/auth-context";
 import Layout from "@/components/layout";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -949,7 +949,7 @@ function FAB() {
 
 // ─── Dashboard Page ─────────────────────────────────────────────────────────
 export default function DashboardPage() {
-  const { user } = useUser();
+  const { user } = useAuth();
   const now   = new Date();
   const year  = now.getFullYear();
   const month = now.getMonth() + 1;

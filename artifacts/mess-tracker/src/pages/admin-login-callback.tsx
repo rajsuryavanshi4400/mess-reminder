@@ -1,23 +1,21 @@
 import { useEffect } from "react";
 import { useLocation, Link } from "wouter";
-import { useUser } from "@clerk/react";
+import { useAuth } from "@/contexts/auth-context";
 import { useUserRole } from "@/hooks/use-user-role";
 import { ShieldCheck, ShieldAlert, Loader2 } from "lucide-react";
 
 export default function AdminLoginCallback() {
-  const { isSignedIn, isLoaded } = useUser();
+  const { isSignedIn, isLoaded } = useAuth();
   const { role, profile, isLoading } = useUserRole();
   const [, setLocation] = useLocation();
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn || isLoading || !role) return;
     if (role !== "admin") return;
-    // Admin confirmed — short delay so user sees the success flash
     const t = setTimeout(() => setLocation("/admin", { replace: true }), 1200);
     return () => clearTimeout(t);
   }, [isLoaded, isSignedIn, isLoading, role, setLocation]);
 
-  // Still loading
   if (!isLoaded || isLoading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 gap-4">
@@ -29,7 +27,6 @@ export default function AdminLoginCallback() {
     );
   }
 
-  // Admin verified — show success briefly before redirect
   if (role === "admin") {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 gap-4">
@@ -44,7 +41,6 @@ export default function AdminLoginCallback() {
     );
   }
 
-  // Signed in but NOT admin — show access denied
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 px-4 gap-6">
       <div className="h-16 w-16 rounded-3xl bg-red-500/10 border border-red-500/30 flex items-center justify-center">
@@ -58,7 +54,6 @@ export default function AdminLoginCallback() {
         </p>
       </div>
 
-      {/* Show the email that was used */}
       {profile?.email && (
         <div className="bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3 text-center">
           <p className="text-xs text-slate-500 uppercase font-bold tracking-wider">Signed in as</p>

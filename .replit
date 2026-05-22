@@ -75,8 +75,7 @@ externalPort = 3000
 [userenv]
 
 [userenv.shared]
-VITE_CLERK_PUBLISHABLE_KEY = "pk_test_YWxsb3dlZC1ibHVlYmlyZC0xMi5jbGVyay5hY2NvdW50cy5kZXYk"
 VITE_PINGRAM_CLIENT_ID = "tlkb7g52zqd2qu6nxxse7q1rma"
-CLERK_PUBLISHABLE_KEY = "pk_test_dW5jb21tb24tc2FpbGZpc2gtOTUuY2xlcmsuYWNjb3VudHMuZGV2JA"
 ADMIN_USER_IDS = "rajsuryavanshi4400@gmail.com"
 SUPABASE_URL = "https://wopoptpbfyyphzhmuotu.supabase.co"
+VITE_SUPABASE_URL = "https://wopoptpbfyyphzhmuotu.supabase.co"

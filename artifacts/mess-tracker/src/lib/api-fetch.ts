@@ -1,29 +1,25 @@
 import { setAuthTokenGetter } from "@workspace/api-client-react";
+import { supabase } from "./supabase-client";
 
-let _getToken: (() => Promise<string | null>) | null = null;
-
-/** Called once from App.tsx to register Clerk's getToken */
-export function initAuthFetch(getToken: () => Promise<string | null>) {
-  _getToken = getToken;
-  setAuthTokenGetter(getToken);
+async function getSupabaseToken(): Promise<string | null> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  return session?.access_token ?? null;
 }
 
-/**
- * Authenticated fetch — attaches Clerk Bearer token to every request.
- * Use this for any direct fetch("/api/...") calls.
- */
+setAuthTokenGetter(getSupabaseToken);
+
 export async function authFetch(
   input: RequestInfo | URL,
   options: RequestInit = {}
 ): Promise<Response> {
   const headers = new Headers(options.headers);
 
-  if (_getToken && !headers.has("authorization")) {
-    const token = await _getToken();
+  if (!headers.has("authorization")) {
+    const token = await getSupabaseToken();
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
-    } else if (typeof window !== "undefined" && window.location.hostname === "localhost") {
-      console.debug("authFetch: no auth token available for request", input, token);
     }
   }
 

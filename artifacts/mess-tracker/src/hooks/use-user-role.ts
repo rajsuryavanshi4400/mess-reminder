@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useUser } from "@clerk/react";
+import { useAuth } from "@/contexts/auth-context";
 import { authFetch } from "@/lib/api-fetch";
 
 export type UserRole = "admin" | "user";
@@ -25,9 +25,8 @@ async function fetchMe(): Promise<UserProfile> {
   }
 }
 
-/** Hook: fetches user profile + role from the backend (server-validated). */
 export function useUserRole() {
-  const { isSignedIn, isLoaded } = useUser();
+  const { isSignedIn, isLoaded } = useAuth();
 
   const query = useQuery<UserProfile>({
     queryKey: ["auth-me"],

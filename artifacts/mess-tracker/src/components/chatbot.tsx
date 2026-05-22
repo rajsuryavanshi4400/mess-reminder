@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { MessageCircle, X, Send, Trash2, Bot, Loader2, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useUser } from "@clerk/react";
+import { useAuth } from "@/contexts/auth-context";
 import { authFetch } from "@/lib/api-fetch";
 
 type Message = {
@@ -55,7 +55,7 @@ const SUGGESTED = [
 ];
 
 export default function Chatbot() {
-  const { isSignedIn } = useUser();
+  const { isSignedIn } = useAuth();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
