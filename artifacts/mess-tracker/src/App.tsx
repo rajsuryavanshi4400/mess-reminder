@@ -146,12 +146,17 @@ function SignInPage() {
             {loading ? "लॉग इन होत आहे…" : "लॉग इन करा"}
           </Button>
         </form>
-        <p className="text-center text-sm text-muted-foreground mt-4">
-          खाते नाही?{" "}
-          <a href={`${basePath}/sign-up`} className="text-green-600 hover:text-green-700 font-medium">
-            नोंदणी करा
+        <div className="flex items-center justify-between mt-4">
+          <p className="text-sm text-muted-foreground">
+            खाते नाही?{" "}
+            <a href={`${basePath}/sign-up`} className="text-green-600 hover:text-green-700 font-medium">
+              नोंदणी करा
+            </a>
+          </p>
+          <a href={`${basePath}/forgot-password`} className="text-sm text-muted-foreground hover:text-foreground">
+            Password विसरलात?
           </a>
-        </p>
+        </div>
       </div>
     </div>
   );
@@ -245,6 +250,200 @@ function SignUpPage() {
             लॉग इन करा
           </a>
         </p>
+      </div>
+    </div>
+  );
+}
+
+// ─── Forgot Password Page ────────────────────────────────────────────────────
+function ForgotPasswordPage() {
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + basePath + "/reset-password",
+    });
+    setLoading(false);
+    if (error) {
+      setError(error.message);
+    } else {
+      setDone(true);
+    }
+  };
+
+  if (done) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-green-50 via-background to-background px-4">
+        <div className="bg-white rounded-3xl w-[440px] max-w-full shadow-lg border border-slate-100 p-8 text-center space-y-3">
+          <div className="text-4xl">📧</div>
+          <h2 className="text-lg font-bold">Email पाठवला!</h2>
+          <p className="text-muted-foreground text-sm">
+            <strong>{email}</strong> वर password reset link पाठवला आहे. Inbox तपासा.
+          </p>
+          <a href={`${basePath}/sign-in`} className="text-green-600 hover:text-green-700 font-medium text-sm block pt-2">
+            ← लॉग इन करा
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-green-50 via-background to-background px-4 gap-6">
+      <div className="text-center mb-2">
+        <div className="mx-auto h-14 w-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-3">
+          <span className="text-2xl">🔑</span>
+        </div>
+        <h1 className="text-2xl font-black text-foreground">Password विसरलात?</h1>
+        <p className="text-muted-foreground text-sm mt-1">Email टाका, reset link पाठवतो</p>
+      </div>
+
+      <div className="bg-white rounded-3xl w-[440px] max-w-full shadow-lg border border-slate-100 p-8">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="your@email.com"
+              required
+            />
+          </div>
+          {error && (
+            <p className="text-sm text-destructive bg-destructive/10 rounded-xl px-3 py-2">{error}</p>
+          )}
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "पाठवत आहे…" : "Reset Link पाठवा"}
+          </Button>
+        </form>
+        <p className="text-center text-sm text-muted-foreground mt-4">
+          <a href={`${basePath}/sign-in`} className="text-green-600 hover:text-green-700 font-medium">
+            ← परत लॉग इन करा
+          </a>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ─── Reset Password Page ──────────────────────────────────────────────────────
+function ResetPasswordPage() {
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setReady(true);
+      }
+    });
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) setReady(true);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password !== confirm) {
+      setError("Passwords जुळत नाहीत.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Password किमान 6 characters असणे आवश्यक आहे.");
+      return;
+    }
+    setError("");
+    setLoading(true);
+    const { error } = await supabase.auth.updateUser({ password });
+    setLoading(false);
+    if (error) {
+      setError(error.message);
+    } else {
+      setDone(true);
+      setTimeout(() => setLocation("/sign-in"), 2500);
+    }
+  };
+
+  if (done) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-green-50 via-background to-background px-4">
+        <div className="bg-white rounded-3xl w-[440px] max-w-full shadow-lg border border-slate-100 p-8 text-center space-y-3">
+          <div className="text-4xl">✅</div>
+          <h2 className="text-lg font-bold">Password बदलला!</h2>
+          <p className="text-muted-foreground text-sm">तुम्हाला आता लॉग इन पेजवर नेत आहे…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!ready) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-2">
+          <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center animate-pulse mx-auto">
+            <span className="text-xl">🔑</span>
+          </div>
+          <p className="text-sm text-muted-foreground">Reset link verify होत आहे…</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-green-50 via-background to-background px-4 gap-6">
+      <div className="text-center mb-2">
+        <div className="mx-auto h-14 w-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-3">
+          <span className="text-2xl">🔐</span>
+        </div>
+        <h1 className="text-2xl font-black text-foreground">नवीन Password सेट करा</h1>
+      </div>
+
+      <div className="bg-white rounded-3xl w-[440px] max-w-full shadow-lg border border-slate-100 p-8">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="password">नवीन Password</Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min. 6 characters"
+              required
+              minLength={6}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm">Password Confirm करा</Label>
+            <Input
+              id="confirm"
+              type="password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              placeholder="••••••••"
+              required
+            />
+          </div>
+          {error && (
+            <p className="text-sm text-destructive bg-destructive/10 rounded-xl px-3 py-2">{error}</p>
+          )}
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "बदलत आहे…" : "Password बदला"}
+          </Button>
+        </form>
       </div>
     </div>
   );
@@ -344,6 +543,8 @@ function AppRoutes() {
         <Route path="/sign-in/callback"     component={SignInCallback} />
         <Route path="/sign-in/*?"           component={SignInPage} />
         <Route path="/sign-up/*?"           component={SignUpPage} />
+        <Route path="/forgot-password"      component={ForgotPasswordPage} />
+        <Route path="/reset-password"       component={ResetPasswordPage} />
         <Route path="/admin-login/callback" component={AdminLoginCallback} />
         <Route path="/admin-login/*?"       component={AdminLoginPage} />
         <Route path="/dashboard"            component={() => <ProtectedRoute component={DashboardPage} />} />
