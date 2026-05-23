@@ -8,6 +8,7 @@
     "dev:api": "cross-env NODE_ENV=development npm --workspace=@workspace/api-server run dev",
     "dev:web": "cross-env PORT=5173 npm --workspace=@workspace/mess-tracker run dev",
     "build": "npm run typecheck && npm run build:workspaces",
+    "build:vercel": "pnpm --filter @workspace/mess-tracker run build",
     "build:workspaces": "npm --workspaces run build",
     "typecheck:libs": "tsc --build",
     "typecheck": "npm run typecheck:libs && npm --workspaces run typecheck --if-present"
