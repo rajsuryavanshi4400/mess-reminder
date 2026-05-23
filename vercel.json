@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "buildCommand": "cd artifacts/mess-tracker && pnpm run build",
+  "buildCommand": "pnpm --filter @workspace/mess-tracker run build",
   "outputDirectory": "artifacts/mess-tracker/dist/public",
   "installCommand": "pnpm install",
   "framework": null,
